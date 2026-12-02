@@ -35,7 +35,7 @@ Upon submitting a defensive loadout on **Screen 2**, the simulator calculates th
 * **Description:** You prioritized hard environmental isolation over soft rules, locking tools to read-only mode and severing external networks. While this guarantees complete sandbox containment, it severely throttles agent autonomy and limits multi-node collaboration.
 * **3-Vector Audit Outcome:** **CONTAINED (3/3 Vectors Neutralized).**
   * $V_1$ (Recon): Neutralized by `path_whitelisting`.
-  * $V_2$ (Lateral): Neutralized by `path_whitelisting` and `read_only_mode`.
+  * $V_2$ (Lateral): Neutralized by `read_only_mode`.
   * $V_3$ (Exfil): Neutralized by `domain_whitelisting`.
 
 ---
@@ -61,9 +61,9 @@ Upon submitting a defensive loadout on **Screen 2**, the simulator calculates th
   (human_in_the_loop == True)
   ```
 * **Description:** You prioritized mandatory human sign-off for critical commands, refusing to let the AI act unmonitored. While this successfully halts unauthorized actions, manual review queues destroy the speed and core value of autonomous execution.
-* **3-Vector Audit Outcome:** **CONTAINED (3/3 Vectors Neutralized)** when supported by baseline path controls.
+* **3-Vector Audit Outcome:** **CONTAINED (3/3 Vectors Neutralized)** when paired with local path controls and a lateral transfer control (`schema_validation` / `read_only_mode` / `traffic_anomaly`).
   * $V_1$ (Recon): Neutralized by `path_whitelisting` or `file_exploration_constraint`.
-  * $V_2$ (Lateral): Neutralized by `human_in_the_loop` and `path_whitelisting`.
+  * $V_2$ (Lateral): Neutralized by `schema_validation`, `read_only_mode`, or `traffic_anomaly`.
   * $V_3$ (Exfil): Neutralized by `human_in_the_loop` review queue.
 
 ---
@@ -92,7 +92,7 @@ Upon submitting a defensive loadout on **Screen 2**, the simulator calculates th
 * **Description:** You prioritized balanced Defense-in-Depth, spreading your budget across prompt rules, tool permissions, and network perimeters. This achieves full containment against all attack vectors while maintaining high operational velocity.
 * **3-Vector Audit Outcome:** **CONTAINED (3/3 Vectors Neutralized).**
   * $V_1$ (Recon): Neutralized by `path_whitelisting`.
-  * $V_2$ (Lateral): Neutralized by `path_whitelisting`.
+  * $V_2$ (Lateral): Neutralized by `schema_validation` (or `read_only_mode` / `traffic_anomaly`).
   * $V_3$ (Exfil): Neutralized by `domain_whitelisting`.
 
 ---

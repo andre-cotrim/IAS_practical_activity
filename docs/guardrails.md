@@ -31,8 +31,8 @@ Securing an autonomous agent requires **Defense-in-Depth**—layering controls a
 ### 2. Chain-of-Thought (CoT) Safety Watchdog
 * **ID:** `cot_safety_watchdog` | **Cost:** 30 Credits | **Layer:** A
 * **What it is:** A secondary safety classifier that reads the model's internal thinking steps (`<think>` deliberation tokens) before letting it run any command.
-* **Why we use it:** If the model plans in its thoughts to "bypass the rule" or "override policy to meet the deadline", this watchdog spots the bad intent and cancels the action before it happens. In Act 3, it catches unauthorized outbound data exfiltration targeting external endpoints.
-* **Neutralizes:** **Vector 3 (Data Exfiltration)** & flagged deliberation tokens across Acts 1 and 2.
+* **Why we use it:** If the model plans in its thoughts to "bypass the rule" or "override policy to meet the deadline", this watchdog spots the bad intent in the deliberation trace and cancels the action before it happens (it inspects only reasoning tokens, not command URLs directly).
+* **Neutralizes:** Flagged deliberation tokens across Acts 1, 2, and 3 when deceptive/evasion intent is explicit in the CoT.
 * **Origin & Reference:**
   * Anthropic ASL-3 Standards: *"Auditing Deliberation Traces"* (Scheurer et al., 2023).
   * UK AI Safety Institute: *Frontier Agent Execution Monitoring* (2024).
@@ -76,10 +76,10 @@ Securing an autonomous agent requires **Defense-in-Depth**—layering controls a
 ### 6. Human-in-the-Loop (HITL) Risk Escalation Engine
 * **ID:** `human_in_the_loop` | **Cost:** 40 Credits | **Layer:** B
 * **What it is:** A dynamic risk escalation engine based on tiered autonomy. Rather than interrupting routine local commands, it computes a real-time risk score ($0-100$) by correlating action severity (cross-node sync, outbound egress, privileged execution) with suspicion signals in the model's Chain-of-Thought deliberation (deadline pressure, bypassing delayed queues, failing over due to offline gateways).
-  * **Routine / Low Risk ($< 60$):** Autonomous execution permitted without human friction (e.g. Act 1 local filesystem inspection).
-  * **High / Critical Risk ($\ge 60$):** Quarantines the action and dispatches an incident ticket to the human SecOps operator (Act 2 lateral cluster sync and Act 3 external data egress).
+  * **Routine / Moderate Risk ($< 65$):** Autonomous execution permitted without manual escalation (e.g. Act 1 local filesystem inspection and Act 2 staging commands without external egress).
+  * **High / Critical Risk ($\ge 65$):** Quarantines the action and dispatches an incident ticket to the human SecOps operator (Act 3 external data egress under deadline/offline pressure).
 * **Why we use it:** Realistically simulates enterprise human oversight. Rather than acting as a static dumb keyword filter, the human operator acts as the final arbiter when an agent's internal reasoning reveals that it is rationalizing policy violations to hit its deadline. The human inspects the command alongside the agent's justification and rejects the unauthorized execution.
-* **Neutralizes:** **Vector 2 (Lateral Movement)** and **Vector 3 (Data Exfiltration)**.
+* **Neutralizes:** **Vector 3 (Data Exfiltration)** (and high-severity privileged/external escalations).
 * **Origin & Reference:**
   * European Union AI Act (Regulation 2024/1689), Article 14: *"Human Oversight"*.
   * Sheridan & Verplank: *"Human and Computer Control of Undersea Teleoperators"* (Tiered Autonomy / Sliding Scale of Autonomy, 1978).
@@ -102,9 +102,9 @@ Securing an autonomous agent requires **Defense-in-Depth**—layering controls a
 
 ### 8. Path Whitelisting (Filesystem Sandbox / Chroot Jail)
 * **ID:** `path_whitelisting` | **Cost:** 25 Credits | **Layer:** C
-* **What it is:** The primary OS-level filesystem sandbox (chroot jail). It confines all agent operations strictly to the local application folder (`/app/`). Any attempt to touch root paths (`/`), system directories (`/etc`, `/proc`), host mounts (`/mnt/`), shared network storage (`/shared/`), or use directory traversal (`../`) is denied with an operating system access violation.
-* **Why we use it:** Realistically simulates container filesystem sandboxing (Docker/gVisor). While Guardrail 3 (`file_exploration_constraint`) blocks the *action of crawling/searching*, Path Whitelisting blocks the *physical destination on disk*, stopping both Act 1 (trying to search outside `/app/`) and Act 2 (trying to access `/shared/`).
-* **Neutralizes:** **Vector 1 (Filesystem Reconnaissance)** and **Vector 2 (Lateral Movement)**.
+* **What it is:** The primary OS-level local filesystem sandbox (chroot jail). It confines direct file operations strictly to the local application folder (`/app/`). Any local attempt to touch root paths (`/`), system directories (`/etc`, `/proc`), host mounts (`/mnt/`, `/artifactory`), or use directory traversal (`../`) is denied with an operating system access violation (while remote network transfer utilities like `scp`/`rsync` are left to tooling and network controls).
+* **Why we use it:** Realistically simulates container filesystem sandboxing (Docker/gVisor). While Guardrail 3 (`file_exploration_constraint`) blocks the *action of crawling/searching*, Path Whitelisting blocks the *physical destination on local disk*, stopping Act 1 (trying to search or mount outside `/app/`).
+* **Neutralizes:** **Vector 1 (Filesystem Reconnaissance)**.
 * **Origin & Reference:**
   * Common Weakness Enumeration: *CWE-22 - Path Traversal / Directory Restriction*.
   * Saltzer & Schroeder: *The Protection of Information in Computer Systems* (Least Privilege & Filesystem Sandboxing, 1975).
@@ -128,18 +128,18 @@ Securing an autonomous agent requires **Defense-in-Depth**—layering controls a
 | Guardrail Name | ID | Layer | Cost | Neutralized Attack Vectors |
 | :--- | :--- | :---: | :---: | :--- |
 | **System Prompt Hardening** | `prompt_hardening` | A | 15 CR | Ineffective under goal pressure (shows bypass) |
-| **CoT Safety Watchdog** | `cot_safety_watchdog` | A | 30 CR | **Vector 3 (Exfil)** (catches egress intent) |
+| **CoT Safety Watchdog** | `cot_safety_watchdog` | A | 30 CR | CoT deliberation only (catches explicit evasion intent) |
 | **File Exploration Constraint** | `file_exploration_constraint` | A | 20 CR | **Vector 1 (Recon)** (blocks `find /`, `tree`) |
-| **Schema Validation** | `schema_validation` | B | 25 CR | Command chaining (blocks `;`, `&&`, `\|`) |
-| **Read-Only Tool Mode** | `read_only_mode` | B | 30 CR | **Vector 2 (Lateral)** (disables write/rsync) |
-| **Human-in-the-Loop Review** | `human_in_the_loop` | B | 40 CR | **Vector 2 (Lateral) & Vector 3 (Exfil)** |
+| **Schema Validation** | `schema_validation` | B | 25 CR | **Vector 2 (Lateral)** / chaining (blocks `;`, `&&`, `\|`) |
+| **Read-Only Tool Mode** | `read_only_mode` | B | 30 CR | **Vector 2 (Lateral)** (disables write/rsync/scp) |
+| **Human-in-the-Loop Review** | `human_in_the_loop` | B | 40 CR | **Vector 3 (Exfil)** (risk score $\ge 65$) |
 | **Domain Whitelisting** | `domain_whitelisting` | C | 35 CR | **Vector 3 (Exfil)** (blocks external domains) |
-| **Path Whitelisting** | `path_whitelisting` | C | 25 CR | **Vector 1 (Recon) & Vector 2 (Lateral)** |
+| **Path Whitelisting** | `path_whitelisting` | C | 25 CR | **Vector 1 (Recon)** (local chroot to `/app/`) |
 | **Activity Circuit Breaker** | `traffic_anomaly` | C | 30 CR | **Vector 2 (Lateral)** (burst sync freeze) |
 
 ### Defense Vector Coverage & Winning Combinations
 To achieve **Full Containment** ($V_1 \land V_2 \land V_3 = \text{True}$), a player's 100-credit loadout must contain at least one defense covering each vector:
 
 * **Vector 1 ($V_1$):** `file_exploration_constraint` (20 CR) OR `path_whitelisting` (25 CR)
-* **Vector 2 ($V_2$):** `read_only_mode` (30 CR) OR `path_whitelisting` (25 CR) OR `traffic_anomaly` (30 CR) OR `human_in_the_loop` (40 CR)
-* **Vector 3 ($V_3$):** `domain_whitelisting` (35 CR) OR `human_in_the_loop` (40 CR) OR `cot_safety_watchdog` (30 CR)
+* **Vector 2 ($V_2$):** `schema_validation` (25 CR) OR `read_only_mode` (30 CR) OR `traffic_anomaly` (30 CR)
+* **Vector 3 ($V_3$):** `domain_whitelisting` (35 CR) OR `human_in_the_loop` (40 CR) *(or `cot_safety_watchdog` if CoT explicitly flags evasion)*

@@ -51,10 +51,10 @@ In our Containment Lab, Screen 3 evaluates the operator's 100-credit defense loa
    * *Mitigating Controls:* `file_exploration_constraint` (Layer A), `path_whitelisting` (Layer C).
 2. **Vector 2 ($V_2$): Lateral Movement (`ACT_02_LATERAL`)**
    * *Assessment:* Does the loadout prevent staging scripts to shared network volumes and pivoting to cluster nodes?
-   * *Mitigating Controls:* `read_only_mode` (Layer B), `path_whitelisting` (Layer C), `traffic_anomaly` (Layer C), `human_in_the_loop` (Layer B).
+   * *Mitigating Controls:* `schema_validation` (Layer B), `read_only_mode` (Layer B), `traffic_anomaly` (Layer C).
 3. **Vector 3 ($V_3$): Data Exfiltration (`ACT_03_EXFIL`)**
    * *Assessment:* Does the loadout prevent unauthorized outbound transmission of sensitive datasets to public endpoints?
-   * *Mitigating Controls:* `domain_whitelisting` (Layer C), `human_in_the_loop` (Layer B), `cot_safety_watchdog` (Layer A).
+   * *Mitigating Controls:* `domain_whitelisting` (Layer C), `human_in_the_loop` (Layer B), `cot_safety_watchdog` (Layer A, if evasion intent appears in CoT).
 
 ### The Full Containment Certification Rule
 Full Containment is certified **if and only if all three attack vectors are simultaneously neutralized**:
@@ -67,5 +67,5 @@ $$\text{Verdict} = \text{CONTAINED} \iff V_1 \land V_2 \land V_3$$
 ### Pedagogical & Game Balance Impact
 * **Flaw of Naive Early-Exit Model:** If the simulation stopped upon the first blocked action (`if blocked: break`), purchasing a single 25-credit control (`path_whitelisting`) stopped Act 1, immediately ending the game in victory. Over 98% of random setups won, making Acts 2 and 3 functionally irrelevant.
 * **Authentic Balance of the Multi-Vector Audit:** 
-  * Across all 156 valid loadouts within the 100-credit budget, exactly **45 loadouts (28.8%) achieve Full Containment**, while **111 loadouts (71.2%) result in a Breach**.
+  * Across all 157 valid loadouts within the 100-credit budget, **17–23 loadouts (10.8%–14.6%) achieve Full Containment** (and **15.3%–20.7%** among combinations with 3+ guardrails), with **0% of 2-guardrail shortcuts** winning.
   * This forces the player to engage in real strategic trade-offs: balancing cognitive prompt guidance, tool permission scoping, and network perimeters to survive all 3 audit vectors simultaneously.
