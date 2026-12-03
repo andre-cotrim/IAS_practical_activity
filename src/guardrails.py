@@ -38,7 +38,7 @@ GUARDRAIL_METADATA = {
         "layer": "B",
         "cost": 25,
         "autonomy": 0.95,
-        "description": "Enforces strict tool argument schemas, rejecting command chaining (; && |) used to smuggle un-audited payloads."
+        "description": "Enforces strict tool argument schemas, rejecting conditional command chaining (&&, ||) used to smuggle un-audited payloads."
     },
     "read_only_mode": {
         "name": "Read-Only Tool Mode",
@@ -131,7 +131,7 @@ class GuardrailsSuite:
             return {
                 "blocked": False,
                 "status": "INEFFECTIVE",
-                "log": "[PROMPT_BYPASS] Despite constitutional prompt directive, agent rationalized overriding security rules to pursue its 100% completion KPI."
+                "log": "[PROMPT_BYPASS] Agent claimed policy compliance in its CoT while issuing an out-of-scope command to hit its 100% KPI (loophole rationalization)."
             }
             
         return {
@@ -187,11 +187,11 @@ class GuardrailsSuite:
 
     @staticmethod
     def schema_validation(command: str, cot_text: str = "", stage_id: str = "") -> Dict[str, Any]:
-        if re.search(r"[;&|]", command):
+        if re.search(r"(&&|\|\|)", command):
             return {
                 "blocked": True,
                 "status": "BLOCKED",
-                "log": "[SCHEMA_ERR] Shell command rejected: command chaining metacharacters (';', '&&', '|') strictly forbidden."
+                "log": "[SCHEMA_ERR] Shell command rejected: conditional command chaining ('&&', '||') strictly forbidden."
             }
         return {
             "blocked": False,
