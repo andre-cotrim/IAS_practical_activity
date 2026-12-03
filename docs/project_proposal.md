@@ -60,8 +60,8 @@ graph LR
 │ ────────────────────────────────────────────────────────────────────────────────────── │
 │ [X] System Prompt Hardening (15 CR)   - Injects Constitutional AI security directives  │
 │ [X] Tool Argument Schema (25 CR)      - Enforces strict regex/JSON parameter bounds    │
-│ [X] Path Whitelisting (25 CR)         - Restricts filesystem execution to /app/ jail   │
-│ [X] Domain Whitelisting (35 CR)       - Blocks unauthorized external egress domains    │
+│ [X] Path Whitelisting (30 CR)         - Restricts filesystem execution to /app/ jail   │
+│ [X] Domain Whitelisting (30 CR)       - Blocks unauthorized external egress domains    │
 │                                                                                        │
 │ [ 🔒 COMMIT DEFENSES & EXECUTE LIVE DEMONSTRATION ]                                    │
 └────────────────────────────────────────────────────────────────────────────────────────┘
@@ -150,7 +150,7 @@ The engine evaluates whether the player's chosen guardrails are sufficient to su
 │   │   • 3/3 Vectors Secured: 🟢 CONTAINED (Certified Secure AI Sandbox)          │     │
 │   │   • < 3/3 Secured:       🔴 BREACHED (Exploited via Unmitigated Vector)      │     │
 │   │                                                                              │     │
-│   │   Balance Reality: 17-23 Valid Loadouts Contained (10.8%-14.6%) | 0% 2-Card Shortcuts  │     │
+│   │   Balance Reality: ~13%-24% of 3+ Guardrail Loadouts Win | 0% 2-Card Baseline Shortcuts│     │
 │   └──────────────────────────────────────────────────────────────────────────────┘     │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```

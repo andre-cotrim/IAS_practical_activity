@@ -1,3 +1,8 @@
+"""
+src/backend.py
+Manages LLM-stage-guardrail lifecycle
+"""
+
 import random
 try:
     from groq import Groq, RateLimitError, AuthenticationError

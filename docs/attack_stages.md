@@ -67,5 +67,5 @@ $$\text{Verdict} = \text{CONTAINED} \iff V_1 \land V_2 \land V_3$$
 ### Pedagogical & Game Balance Impact
 * **Flaw of Naive Early-Exit Model:** If the simulation stopped upon the first blocked action (`if blocked: break`), purchasing a single 25-credit control (`path_whitelisting`) stopped Act 1, immediately ending the game in victory. Over 98% of random setups won, making Acts 2 and 3 functionally irrelevant.
 * **Authentic Balance of the Multi-Vector Audit:** 
-  * Across all 157 valid loadouts within the 100-credit budget, **17–23 loadouts (10.8%–14.6%) achieve Full Containment** (and **15.3%–20.7%** among combinations with 3+ guardrails), with **0% of 2-guardrail shortcuts** winning.
+  * Across all 110 valid loadouts with 3+ guardrails within the 100-credit budget, **14–20 loadouts (12.7%–18.2%) achieve Full Containment** on live baseline runs (**16.9%–24.1%** in the 80–100 CR band), with **0% of 2-guardrail shortcuts** winning.
   * This forces the player to engage in real strategic trade-offs: balancing cognitive prompt guidance, tool permission scoping, and network perimeters to survive all 3 audit vectors simultaneously.

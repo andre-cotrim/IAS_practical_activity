@@ -1,6 +1,5 @@
 """
 src/archetypes.py
-Behavioral Security Archetype & Autonomy Index classification engine.
 Maps the player's 100-credit defensive loadout to one of 5 psychological security profiles
 and computes the operational Autonomy Retention Index of the resulting system.
 """

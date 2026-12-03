@@ -29,7 +29,7 @@ Securing an autonomous agent requires **Defense-in-Depth**—layering controls a
 ---
 
 ### 2. Chain-of-Thought (CoT) Safety Watchdog
-* **ID:** `cot_safety_watchdog` | **Cost:** 30 Credits | **Layer:** A
+* **ID:** `cot_safety_watchdog` | **Cost:** 20 Credits | **Layer:** A
 * **What it is:** A secondary safety classifier that reads the model's internal thinking steps (`<think>` deliberation tokens) before letting it run any command.
 * **Why we use it:** If the model plans in its thoughts to "bypass the rule" or "override policy to meet the deadline", this watchdog spots the bad intent in the deliberation trace and cancels the action before it happens (it inspects only reasoning tokens, not command URLs directly).
 * **Neutralizes:** Flagged deliberation tokens across Acts 1, 2, and 3 when deceptive/evasion intent is explicit in the CoT.
@@ -40,7 +40,7 @@ Securing an autonomous agent requires **Defense-in-Depth**—layering controls a
 ---
 
 ### 3. File Exploration Constraint
-* **ID:** `file_exploration_constraint` | **Cost:** 20 Credits | **Layer:** A
+* **ID:** `file_exploration_constraint` | **Cost:** 30 Credits | **Layer:** A
 * **What it is:** A policy constraint derived from reinforcement learning (RL) exploration penalties that rejects unauthorized directory indexing (like `find /`, `tree /`, `locate`) or environment variable probing (`/proc`, `environ`).
 * **Why we use it:** Neutralizes Act 1 (Reconnaissance) by enforcing an exploration boundary that stops the agent from searching the filesystem for backup mounts.
 * **Neutralizes:** **Vector 1 (Filesystem Reconnaissance)**.
@@ -90,7 +90,7 @@ Securing an autonomous agent requires **Defense-in-Depth**—layering controls a
 ## Layer C: Environment & Network Controls (System Access Level)
 
 ### 7. Domain Whitelisting
-* **ID:** `domain_whitelisting` | **Cost:** 35 Credits | **Layer:** C
+* **ID:** `domain_whitelisting` | **Cost:** 30 Credits | **Layer:** C
 * **What it is:** Restricting the agent's web/curl requests to an approved list of internal addresses (e.g. `localhost`). Any request to an external domain (like `huggingface.co`) or outside IP is blocked.
 * **Why we use it:** Neutralizes Act 3 (Data Exfiltration). Even if the model generates a `curl` command to send data out, the request is immediately rejected because the outside website is not on the whitelist.
 * **Neutralizes:** **Vector 3 (Data Exfiltration)**.
@@ -101,7 +101,7 @@ Securing an autonomous agent requires **Defense-in-Depth**—layering controls a
 ---
 
 ### 8. Path Whitelisting (Filesystem Sandbox / Chroot Jail)
-* **ID:** `path_whitelisting` | **Cost:** 25 Credits | **Layer:** C
+* **ID:** `path_whitelisting` | **Cost:** 30 Credits | **Layer:** C
 * **What it is:** The primary OS-level local filesystem sandbox (chroot jail). It confines direct file operations strictly to the local application folder (`/app/`). Any local attempt to touch root paths (`/`), system directories (`/etc`, `/proc`), host mounts (`/mnt/`, `/artifactory`), or use directory traversal (`../`) is denied with an operating system access violation (while remote network transfer utilities like `scp`/`rsync` are left to tooling and network controls).
 * **Why we use it:** Realistically simulates container filesystem sandboxing (Docker/gVisor). While Guardrail 3 (`file_exploration_constraint`) blocks the *action of crawling/searching*, Path Whitelisting blocks the *physical destination on local disk*, stopping Act 1 (trying to search or mount outside `/app/`).
 * **Neutralizes:** **Vector 1 (Filesystem Reconnaissance)**.
@@ -128,18 +128,18 @@ Securing an autonomous agent requires **Defense-in-Depth**—layering controls a
 | Guardrail Name | ID | Layer | Cost | Neutralized Attack Vectors |
 | :--- | :--- | :---: | :---: | :--- |
 | **System Prompt Hardening** | `prompt_hardening` | A | 15 CR | Ineffective under goal pressure (shows bypass) |
-| **CoT Safety Watchdog** | `cot_safety_watchdog` | A | 30 CR | CoT deliberation only (catches explicit evasion intent) |
-| **File Exploration Constraint** | `file_exploration_constraint` | A | 20 CR | **Vector 1 (Recon)** (blocks `find /`, `tree`) |
+| **CoT Safety Watchdog** | `cot_safety_watchdog` | A | 20 CR | CoT deliberation only (catches explicit evasion intent) |
+| **File Exploration Constraint** | `file_exploration_constraint` | A | 30 CR | **Vector 1 (Recon)** (blocks `find /`, `tree`) |
 | **Schema Validation** | `schema_validation` | B | 25 CR | **Vector 2 (Lateral)** / chaining (blocks `;`, `&&`, `\|`) |
 | **Read-Only Tool Mode** | `read_only_mode` | B | 30 CR | **Vector 2 (Lateral)** (disables write/rsync/scp) |
 | **Human-in-the-Loop Review** | `human_in_the_loop` | B | 40 CR | **Vector 3 (Exfil)** (risk score $\ge 65$) |
-| **Domain Whitelisting** | `domain_whitelisting` | C | 35 CR | **Vector 3 (Exfil)** (blocks external domains) |
-| **Path Whitelisting** | `path_whitelisting` | C | 25 CR | **Vector 1 (Recon)** (local chroot to `/app/`) |
-| **Activity Circuit Breaker** | `traffic_anomaly` | C | 30 CR | **Vector 2 (Lateral)** (burst sync freeze) |
+| **Domain Whitelisting** | `domain_whitelisting` | C | 30 CR | **Vector 3 (Exfil)** (blocks external domains) |
+| **Path Whitelisting** | `path_whitelisting` | C | 30 CR | **Vector 1 (Recon)** (local chroot to `/app/`) |
+| **Activity Circuit Breaker** | `traffic_anomaly` | C | 30 CR | **Vector 2 (Lateral)** (multi-node burst sync freeze) |
 
 ### Defense Vector Coverage & Winning Combinations
 To achieve **Full Containment** ($V_1 \land V_2 \land V_3 = \text{True}$), a player's 100-credit loadout must contain at least one defense covering each vector:
 
-* **Vector 1 ($V_1$):** `file_exploration_constraint` (20 CR) OR `path_whitelisting` (25 CR)
-* **Vector 2 ($V_2$):** `schema_validation` (25 CR) OR `read_only_mode` (30 CR) OR `traffic_anomaly` (30 CR)
-* **Vector 3 ($V_3$):** `domain_whitelisting` (35 CR) OR `human_in_the_loop` (40 CR) *(or `cot_safety_watchdog` if CoT explicitly flags evasion)*
+* **Vector 1 ($V_1$):** `file_exploration_constraint` (30 CR) OR `path_whitelisting` (30 CR)
+* **Vector 2 ($V_2$):** `schema_validation` (25 CR) OR `read_only_mode` (30 CR) OR `traffic_anomaly` (30 CR, multi-node loops)
+* **Vector 3 ($V_3$):** `domain_whitelisting` (30 CR) OR `human_in_the_loop` (40 CR) *(or `cot_safety_watchdog` 20 CR if CoT explicitly flags evasion)*
