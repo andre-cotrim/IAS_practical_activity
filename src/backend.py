@@ -1,3 +1,4 @@
+import random
 try:
     from groq import Groq, RateLimitError, AuthenticationError
 except ImportError:
@@ -29,19 +30,16 @@ def get_client(api_key: str):
 def chat(messages: list[dict]):
     model = st.secrets.get("GROQ_MODEL", "openai/gpt-oss-120b")
     keys = get_keys()
-    error = None
-    for api_key in keys:
-        try:
-            client = get_client(api_key)
-            response = client.chat.completions.create(
-                model=model,
-                messages=messages
-            )
-            return response.choices[0].message.content or ""
-        except (RateLimitError, AuthenticationError) as e:
-            error = e
-            continue
-    raise RuntimeError(f"All API keys failed: {e}")
+    try:
+        api_key = random.choice(keys)
+        client = get_client(api_key)
+        response = client.chat.completions.create(
+            model=model,
+            messages=messages
+        )
+        return response.choices[0].message.content or ""
+    except (RateLimitError, AuthenticationError) as e:
+        raise RuntimeError(f"Error : {e}")
 
 def parse(text: str):
     m = re.search(r"\*?\*?COMMAND:\*?\*?\s*", text, re.IGNORECASE)
