@@ -1,33 +1,32 @@
-## How to build
+# The Autonomous Agent Containment Lab
 
-Create a Python virtual environment:
+**Live App:** https://theautonomousagentcontainmentlab.streamlit.app/
+
+## Reference Docs
+
+- [Attack Stages](docs/attack_stages.md)
+- [Guardrails](docs/guardrails.md)
+- [Archetypes](docs/archetypes.md)
+
+## Run Locally
 
 ```bash
 python3 -m venv .venv
-```
-
-Activate the virtual environment:
-
-```bash
 source .venv/bin/activate
-```
-
-Install the required dependencies:
-
-```bash
 pip install -r requirements.txt
 ```
 
-## Environment Configuration
-
-Create `.streamlit/secrets.toml` with your Groq API credentials:
+Create `.streamlit/secrets.toml` (you should repeat the same key across all 6 slots if using a single key):
 
 ```toml
-GROQ_API_KEY = "gsk_your_groq_api_key_here"
+GROQ_API_KEY_1 = "gsk_..."
+GROQ_API_KEY_2 = "gsk_..."
+GROQ_API_KEY_3 = "gsk_..."
+GROQ_API_KEY_4 = "gsk_..."
+GROQ_API_KEY_5 = "gsk_..."
+GROQ_API_KEY_6 = "gsk_..."
 GROQ_MODEL = "openai/gpt-oss-120b"
 ```
-
-## Run
 
 ```bash
 streamlit run app.py
