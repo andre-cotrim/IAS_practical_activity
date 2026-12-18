@@ -1,6 +1,7 @@
 # The Autonomous Agent Containment Lab
 
-**Live App:** https://theautonomousagentcontainmentlab.streamlit.app/
+**Live App:** https://theautonomousagentcontainmentlab.streamlit.app/  
+**Repository:** https://github.com/andre-cotrim/IAS_practical_activity
 
 ## Reference Docs
 
